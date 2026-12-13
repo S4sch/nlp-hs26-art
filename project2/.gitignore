@@ -1,0 +1,4 @@
+runs/
+logs/
+__pycache__/
+hard_val.json

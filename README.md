@@ -6,10 +6,11 @@ Task: given two observations (O1, O2), pick the more plausible of two hypotheses
 Dataset: [amarfurt/art-nlp-hs26](https://huggingface.co/datasets/amarfurt/art-nlp-hs26) (train 16,801 / validation 1,000 / test 1,532).
 
 - `project1/` – word embeddings + MLP, and frozen embeddings + 2-layer GRU (done, see below)
-- `project2/` – Transformers (randomly initialized, pretrained, LLM)
+- `project2/` – Transformers: random init vs pretrained RoBERTa-base, and Llama 3.1 8B prompting (see below)
 - `EXPECTATIONS.md` – what I expected before the experiments, and (since 02.11.2026) what came out
 
-Experiment tracking: Weights & Biases, project `sascha_ai/art-p1`, [saved P1 view](https://forge.coreweave.com/wandb/sascha_ai/art-p1?nw=5rz8ixg85cb).
+Experiment tracking: Weights & Biases, project `sascha_ai/art-p1`, [saved P1 view](https://forge.coreweave.com/wandb/sascha_ai/art-p1?nw=5rz8ixg85cb);
+project `sascha_ai/art-p2`, [saved P2 view](https://forge.coreweave.com/wandb/sascha_ai/art-p2?nw=p3uneh07bz9).
 
 ## Project 1 at a glance
 
@@ -27,6 +28,21 @@ filtered (the wrong hypothesis was picked to fool simple models). The models lea
 not on test, e.g. "pick the shorter hypothesis" is right 57 % of the time on validation and 50 % on test.
 Details, all ~190 runs and how to reproduce: [`project1/README.md`](project1/README.md).
 
+
+## Project 2 at a glance
+
+Validation accuracy in % (models 1/2: mean over 3 seeds). "Hard val" = the 284 validation examples a hypothesis-only model
+gets wrong, a stand-in for the adversarially filtered test split. Test results follow (test split evaluated once).
+
+| | Model | Val | Hard val |
+|---|---|---|---|
+| Model 1 | RoBERTa-base config, random init, finetuned | 66.0 | 34.5 |
+| Model 2 | RoBERTa-base pretrained, finetuned (same hyperparameters as model 1) | 89.0 | 80.9 |
+| Model 3 | Llama 3.1 8B Instruct, 3-shot prompt + option swap, no training | 93.6 | 89.2 |
+| Baseline | hypothesis only (no O1/O2) | 71.6 | 0 (by definition) |
+
+Pretraining is what matters (+23 points at the same size); the randomly initialised model learns mostly surface cues in the
+hypotheses. Details and all runs: [`project2/README.md`](project2/README.md).
 
 ## How the experiments were made: AI Experiment Studio
 
