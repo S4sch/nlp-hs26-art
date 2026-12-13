@@ -3,7 +3,7 @@
 Task: given two observations (O1, O2), pick the more plausible of two hypotheses (h1, h2). Same dataset as P1
 ([amarfurt/art-nlp-hs26](https://huggingface.co/datasets/amarfurt/art-nlp-hs26), train 16,801 / validation 1,000 / test 1,532).
 
-Experiment tracking: W&B project [`sascha_ai/art-p2`](https://forge.coreweave.com/wandb/sascha_ai/art-p2).
+Experiment tracking: W&B project [`sascha_ai/art-p2`](https://forge.coreweave.com/wandb/sascha_ai/art-p2), [saved P2 view](https://forge.coreweave.com/wandb/sascha_ai/art-p2?nw=p3uneh07bz9) (built by `make_wandb_view.py`).
 
 ## Models
 
