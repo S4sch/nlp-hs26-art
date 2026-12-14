@@ -56,3 +56,15 @@ adversarially filtered against exactly this kind of model, so I expect it to lan
 The LLM has some commonsense reasoning ability and never learned the dataset's shortcuts, so it should drop much less than the
 finetuned models. But the test split is still adversarially filtered and even humans don't score much higher on hard ART
 examples, so I only expect about 75% (validation: 93.6%).
+
+### Result (added 14.12.2026, after the one test run)
+
+| | Expected | Test |
+|---|---|---|
+| Model 1 (random init) | 50.5% | **54.4%** (± 1.5, 3 seeds) |
+| Model 2 (pretrained) | – | **65.6%** (± 1.9, 3 seeds) |
+| Model 3 (Llama 3.1 8B, few-shot + swap) | 75% | **83.1%** |
+
+Both were a bit pessimistic. Model 1 is still close to chance, as expected, but slightly above it: it learned a little more than
+the hypothesis cues. The LLM dropped from 93.6% (val) to 83.1%, much less than the finetuned models (model 2: 89.0% to 65.6%): the adversarial
+filtering against BERT-style models hurts an LLM that never saw the training data less than I expected.

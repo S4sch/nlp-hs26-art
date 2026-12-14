@@ -45,6 +45,8 @@ def main():
     print(f"hard val: {len(hard)} of {len(df)} examples")
     out = {}
     for run in sorted((HERE / "runs").iterdir()):
+        if run.name.endswith("-test"):  # LLM test run: predictions on the test split, not validation
+            continue
         p = preds(run, df)
         if p is None:
             continue
