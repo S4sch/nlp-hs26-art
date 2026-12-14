@@ -37,3 +37,22 @@ So i only expect a moderate gain over architecture 1.
   3-4 epochs (train acc → 90 %+, validation loss rises), so word order did not help with frozen embeddings and 16.8k examples.
 - The big gap between validation (~71 %) and test (~53 %) was not expected in this size: the test split is adversarially filtered,
   validation is not. Validation gains mostly came from surface cues (e.g. hypothesis length) that the test split removes.
+
+## Project 2
+
+Written on 14.12.2026, after the validation runs and before the test results of models 1 and 3
+(model 2's first test seed was already evaluated, so no expectation is given for it). Metric: test accuracy.
+
+### Model 1: RoBERTa-base config, random init, finetuned
+**Expected test accuracy: 50.5%**
+
+Without pretraining the model can only learn what the 16.8k training stories offer, and on validation that is mostly cues in
+the hypotheses (validation 66%, but only ~34% on the validation examples a hypothesis-only model gets wrong). The test split was
+adversarially filtered against exactly this kind of model, so I expect it to land at about chance.
+
+### Model 3: Llama 3.1 8B Instruct, few-shot (3 examples) + option swap
+**Expected test accuracy: 75%**
+
+The LLM has some commonsense reasoning ability and never learned the dataset's shortcuts, so it should drop much less than the
+finetuned models. But the test split is still adversarially filtered and even humans don't score much higher on hard ART
+examples, so I only expect about 75% (validation: 93.6%).
