@@ -23,6 +23,10 @@ RUNS = {
     "m1-roberta-base-random-lr3e-5-seed1": ("M1 roberta-base random-init seed1", "#d35400", True, 1),
     "m1-roberta-base-random-lr3e-5-seed2": ("M1 roberta-base random-init seed2", "#e59866", True, 1),
     "m3-llama3.1-8b-few_shot3-swap-validation": ("M3 llama3.1-8b few-shot3 + swap", "#6c3483", True, 1),
+    "m3-llama3.1-8b-few_shot3-swap-test": ("M3 llama3.1-8b few-shot3 + swap (test run)", "#6c3483", False, 0),
+    "m1-roberta-base-random-lr1e-4": ("lr check: roberta-base random-init lr1e-4", "#7b241c", True, 0),
+    "m1-roberta-base-random-lr3e-4": ("lr check: roberta-base random-init lr3e-4", "#4a235a", True, 0),
+    "m1-roberta-base-random-lr1e-5": ("lr check: roberta-base random-init lr1e-5", "#1b2631", True, 0),
     "m3-llama3.1-8b-few_shot3-validation": ("llama3.1-8b few-shot3", "#8e44ad", True, 0),
     "m3-llama3.1-8b-zero_shot-swap-validation": ("llama3.1-8b zero-shot + swap", "#a569bd", True, 0),
     "m3-llama3.1-8b-zero_shot-validation": ("llama3.1-8b zero-shot", "#bb8fce", True, 0),
@@ -49,7 +53,8 @@ def main():
     a = ap.parse_args()
     api = wandb.Api()
     settings = {}
-    for r in api.runs(f"{ENTITY}/{PROJECT}"):
+    runs = list(api.runs(f"{ENTITY}/{PROJECT}"))  # materialise: api.runs() objects are cached and share one iterator
+    for r in runs:
         local = r.config.get("local_name") or r.name
         if local not in RUNS:
             print("not in view:", r.name)
@@ -60,6 +65,10 @@ def main():
         if "validation/acc" in r.summary and "best/val_acc" not in r.summary:
             r.summary["best/val_acc"] = r.summary["validation/acc"]
         r.summary["submission"] = sub
+        if local == "m3-llama3.1-8b-few_shot3-swap-validation":  # test accuracy of the LLM into its main run (one bar per final model)
+            t = next((x for x in runs if (x.config.get("local_name") or x.name) == "m3-llama3.1-8b-few_shot3-swap-test"), None)
+            if t is not None and "test/acc" in t.summary:
+                r.summary["test/acc"] = t.summary["test/acc"]
         if sub and "submission" not in r.tags:
             r.tags = r.tags + ["submission"]
         r.update()
@@ -75,10 +84,12 @@ def main():
                     smoothing_factor=0.9, smoothing_show_original=True, layout=wr.Layout(y=16, w=24, h=8)),
     ]
     bars = [
+        wr.BarPlot(title="TEST accuracy (final models, evaluated once, n=1532)", metrics=["test/acc"],
+                   range_x=(0.4, 1.0), layout=wr.Layout(w=24, h=8)),
         wr.BarPlot(title="Validation accuracy (best epoch; LLM n=500)", metrics=["best/val_acc"],
-                   range_x=(0.4, 1.0), layout=wr.Layout(w=12, h=10)),
+                   range_x=(0.4, 1.0), layout=wr.Layout(y=8, w=12, h=10)),
         wr.BarPlot(title="Hard-val accuracy (284 val examples the hypothesis-only model gets wrong)",
-                   metrics=["hard_val/acc"], range_x=(0.0, 1.0), layout=wr.Layout(x=12, w=12, h=10)),
+                   metrics=["hard_val/acc"], range_x=(0.0, 1.0), layout=wr.Layout(x=12, y=8, w=12, h=10)),
     ]
     view = ws.Workspace(
         entity=ENTITY, project=PROJECT, name="P2 submission: M1 random-init vs M2 pretrained vs M3 LLM",
@@ -91,7 +102,7 @@ def main():
             order=[ws.Ordering(ws.Summary("submission"), ascending=False),
                    ws.Ordering(ws.Summary("best/val_acc"), ascending=False)],
             run_settings=settings,
-            pinned_columns=["run:displayName", "summary:best/val_acc", "summary:hard_val/acc", "summary:best/epoch"],
+            pinned_columns=["run:displayName", "summary:test/acc", "summary:best/val_acc", "summary:hard_val/acc", "summary:best/epoch"],
         ),
     )
     if a.view_id:
