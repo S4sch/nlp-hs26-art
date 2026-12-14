@@ -13,11 +13,11 @@ Experiment tracking: W&B project [`sascha_ai/art-p2`](https://forge.coreweave.co
 | Model 2 | the same RoBERTa-base config + multiple-choice head | **pretrained** (`FacebookAI/roberta-base`, not trained on ART), finetuned on ART |
 | Model 3 | Llama 3.1 8B Instruct (Q8_0, llama.cpp) | prompting only, no training |
 
-Models 1 and 2 share all hyperparameters (layers, hidden size, max length, batch size, schedule); only the initial weights differ.
+Models 1 and 2 share the architecture (layers, hidden size) and the training setup (max length, batch size, schedule, early stopping); the learning rate was tuned per model on validation (M1 3e-5, M2 2e-5).
 A smaller pair (BERT-small, `google/bert_uncased_L-4_H-512_A-8`, 4 layers / hidden 512) was run first as a size comparison.
 
 Input format for models 1/2 (one sequence per hypothesis, story order): `<s> o1 </s> h o2 </s>`. Each sequence gets one score,
-softmax over the two scores, cross-entropy with the gold choice. No truncation needed (longest story: 58 tokens).
+softmax over the two scores, cross-entropy with the gold choice. No truncation needed (longest input: 65 RoBERTa tokens, 58 BERT tokens).
 
 Model 3 prompt variants: zero-shot, few-shot (3 train examples), chain-of-thought; `swap` = ask a second time with h1/h2 swapped
 and average, which removes the position bias (zero-shot alone picks option 2 only 38 % of the time).

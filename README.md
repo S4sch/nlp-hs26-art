@@ -37,7 +37,7 @@ The test split was evaluated once for the final models.
 | | Model | Val | Hard val | **Test** |
 |---|---|---|---|---|
 | Model 1 | RoBERTa-base config, random init, finetuned | 66.0 | 34.5 | **54.4** |
-| Model 2 | RoBERTa-base pretrained, finetuned (same hyperparameters as model 1) | 89.0 | 80.9 | **65.6** |
+| Model 2 | RoBERTa-base pretrained, finetuned (same architecture and training setup as model 1; lr tuned per model) | 89.0 | 80.9 | **65.6** |
 | Model 3 | Llama 3.1 8B Instruct, 3-shot prompt + option swap, no training | 93.6 | 89.2 | **83.1** |
 | Baseline | hypothesis only (no O1/O2) | 71.6 | 0 (by definition) | – |
 
