@@ -31,18 +31,18 @@ Details, all ~190 runs and how to reproduce: [`project1/README.md`](project1/REA
 
 ## Project 2 at a glance
 
-Validation accuracy in % (models 1/2: mean over 3 seeds). "Hard val" = the 284 validation examples a hypothesis-only model
-gets wrong, a stand-in for the adversarially filtered test split. Test results follow (test split evaluated once).
+Accuracy in % (models 1/2: mean over 3 seeds). "Hard val" = the 284 validation examples a hypothesis-only model gets wrong.
+The test split was evaluated once for the final models.
 
-| | Model | Val | Hard val |
-|---|---|---|---|
-| Model 1 | RoBERTa-base config, random init, finetuned | 66.0 | 34.5 |
-| Model 2 | RoBERTa-base pretrained, finetuned (same hyperparameters as model 1) | 89.0 | 80.9 |
-| Model 3 | Llama 3.1 8B Instruct, 3-shot prompt + option swap, no training | 93.6 | 89.2 |
-| Baseline | hypothesis only (no O1/O2) | 71.6 | 0 (by definition) |
+| | Model | Val | Hard val | **Test** |
+|---|---|---|---|---|
+| Model 1 | RoBERTa-base config, random init, finetuned | 66.0 | 34.5 | **54.4** |
+| Model 2 | RoBERTa-base pretrained, finetuned (same hyperparameters as model 1) | 89.0 | 80.9 | **65.6** |
+| Model 3 | Llama 3.1 8B Instruct, 3-shot prompt + option swap, no training | 93.6 | 89.2 | **83.1** |
+| Baseline | hypothesis only (no O1/O2) | 71.6 | 0 (by definition) | – |
 
-Pretraining is what matters (+23 points at the same size); the randomly initialised model learns mostly surface cues in the
-hypotheses. Details and all runs: [`project2/README.md`](project2/README.md).
+Pretraining matters (+23 points on val, +11 on test at the same size), but both finetuned models lose a lot on the
+adversarially filtered test split; the LLM, which never saw the training data, loses least. Details and all runs: [`project2/README.md`](project2/README.md).
 
 ## How the experiments were made: AI Experiment Studio
 

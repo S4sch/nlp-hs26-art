@@ -2,7 +2,8 @@
 
 - clearer display names (BERT-small runs were the first pair; the final pair is RoBERTa-base), local_name kept in the config
 - summary `submission` = 1 for the submitted models (sorts them to the top), best/val_acc also for LLM runs (one bar chart)
-- view: final M1 vs M2 learning curves (2x2 acc/loss, train/val) + bar charts val / hard-val accuracy
+- view: final M1 vs M2 learning curves (2x2 acc/loss, train/val; per-epoch values, no smoothing) + smoothed per-step train loss
+  + bar charts val / hard-val accuracy
 Usage: python make_wandb_view.py [--view-id <nw id to overwrite>]
 """
 import argparse
@@ -65,10 +66,13 @@ def main():
         settings[r.id] = ws.RunSettings(color=colour, disabled=not visible)
 
     curves = [
-        wr.LinePlot(title="Validation accuracy", x="epoch", y=["val/acc"], layout=wr.Layout(w=12, h=8)),
-        wr.LinePlot(title="Validation loss", x="epoch", y=["val/loss"], layout=wr.Layout(x=12, w=12, h=8)),
-        wr.LinePlot(title="Train accuracy", x="epoch", y=["train/acc"], layout=wr.Layout(y=8, w=12, h=8)),
-        wr.LinePlot(title="Train loss", x="epoch", y=["train/loss"], layout=wr.Layout(x=12, y=8, w=12, h=8)),
+        wr.LinePlot(title="Validation accuracy", x="epoch", y=["val/acc"], smoothing_type="none", layout=wr.Layout(w=12, h=8)),
+        wr.LinePlot(title="Validation loss", x="epoch", y=["val/loss"], smoothing_type="none", layout=wr.Layout(x=12, w=12, h=8)),
+        wr.LinePlot(title="Train accuracy", x="epoch", y=["train/acc"], smoothing_type="none", layout=wr.Layout(y=8, w=12, h=8)),
+        wr.LinePlot(title="Train loss", x="epoch", y=["train/loss"], smoothing_type="none", layout=wr.Layout(x=12, y=8, w=12, h=8)),
+        # per-step training loss is noisy (batch 32): exponential smoothing, original faint in the background
+        wr.LinePlot(title="Train loss per step (smoothed)", x="Step", y=["train/loss_step"], smoothing_type="exponential",
+                    smoothing_factor=0.9, smoothing_show_original=True, layout=wr.Layout(y=16, w=24, h=8)),
     ]
     bars = [
         wr.BarPlot(title="Validation accuracy (best epoch; LLM n=500)", metrics=["best/val_acc"],
